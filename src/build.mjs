@@ -1151,22 +1151,30 @@ if (compact) {
         : '<p>' + esc(caseCopy.get(file) || alt + '.') + '</p>') + '</article>';
   };
   const visibleTowns = new Map([
-    ['bizkaia', ['48020', '48027', '48057']],
-    ['alava', ['01059', '01002']],
-    ['gipuzkoa', ['20069', '20029']],
-    ['burgos', ['09059', '09194']],
-    ['leon', ['24089', '24115']],
-    ['cantabria', ['39075', '39020']],
-    ['la-rioja', ['26089', '26071']],
-    ['asturias', ['33056']],
+    ['bizkaia', '48020 48027 48057 48013 48044 48084 48082 48078 48015 48036 48902 48003 48069 48046 48017 48090'.split(' ')],
+    ['alava', '01059 01002 01036 01051 01901 01043 01001 01010 01063 01058 01004 01018 01028 01031 01017 01055'.split(' ')],
+    ['gipuzkoa', '20069 20029 20045 20067 20030 20079 20055 20040 20071 20036 20018 20074 20019 20032 20059 20081'.split(' ')],
+    ['burgos', '09059 09194 09219 09018 09056 09209 09410 09903 09321 09330 09048 09124 09211 09289 09427 09238'.split(' ')],
+    ['leon', '24089 24115 24142 24222 24008 24010 24014 24202 24188 24030 24070 24134 24157 24056 24209 24139'.split(' ')],
+    ['cantabria', '39075 39020 39087 39016 39052 39008 39073 39025 39079 39035 39085 39059 39012 39042 39006 39028'.split(' ')],
+    ['la-rioja', '26089 26071 26036 26018 26084 26011 26168 26102 26138 26021 26125 26064 26105 26047 26046 26061'.split(' ')],
+    ['asturias', '33056'.split(' ')],
   ]);
   const provinceNav = '<nav aria-label="Provincias y localidades destacadas" id="pueblos-destacados" class="compact-featured-towns">'
-    + compactAreas.map(a => '<section><h3>' + link(a.url, a.name) + '</h3><ul>'
-      + visibleTowns.get(a.key).map(code => {
-        const town = a.places.find(p => p.code === code);
-        if (!town) throw new Error('Municipio destacado fuera de su provincia: ' + code);
-        return '<li>' + link(a.url + '#' + townId(town), town.name) + '</li>';
-      }).join('') + '</ul></section>').join('') + '</nav>';
+    + compactAreas.map(a => {
+      const shown = visibleTowns.get(a.key);
+      if (shown.length !== Math.min(16, a.places.length) || new Set(shown).size !== shown.length) {
+        throw new Error('Selección incompleta o repetida: ' + a.name);
+      }
+      return '<section><h3>' + link(a.url, a.name) + '</h3><ul>'
+        + shown.map(code => {
+          const town = a.places.find(p => p.code === code);
+          if (!town) throw new Error('Municipio destacado fuera de su provincia: ' + code);
+          return '<li>' + link(a.url + '#' + townId(town), town.name) + '</li>';
+        }).join('') + '</ul>'
+        + (a.places.length > shown.length ? link(a.url, 'Ver todos los municipios de ' + a.name, 'featured-all') : '')
+        + '</section>';
+    }).join('') + '</nav>';
   const updatedSearch = search();
   const guidePaths = new Map();
   for (const area of compactAreas) {

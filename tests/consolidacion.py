@@ -26,3 +26,18 @@ for name,prov,target,_,normalized in results:
     assert 'https://wa.me/34641490536' in cache[path]
     assert 'noindex' not in cache[path]
 print('9 URLs,',len(redirects),'301 directos y',len(results),'resultados de municipios verificados.')
+
+# Los destacados deben estar visibles en el HTML y llevar a un municipio de su provincia.
+nav = re.search(r'<nav [^>]*id="pueblos-destacados"[^>]*>(.*?)</nav>', cache['/'], re.S)[1]
+assert not any(mark in nav for mark in ('<details', ' hidden', 'aria-hidden'))
+expected = {'/bizkaia/':16,'/alava/':16,'/gipuzkoa/':16,'/burgos/':16,'/leon/':16,'/cantabria/':16,'/la-rioja/':16,'/asturias/':1}
+observed = {}
+for path, entries in re.findall(r'<section><h3><a href="([^"]+)">[^<]+</a></h3><ul>(.*?)</ul>', nav, re.S):
+    links = re.findall(r'<li><a href="([^"]+)">([^<]+)</a></li>', entries)
+    assert len({href for href, _ in links}) == len(links)
+    for href, name in links:
+        dest, frag = href.split('#')
+        assert dest == path and f'<li id="{frag}"><span>{name}</span>' in cache[dest], (href, name)
+    observed[path] = len(links)
+assert observed == expected, observed
+print(sum(observed.values()), 'municipios destacados y enlaces comprobados.')
