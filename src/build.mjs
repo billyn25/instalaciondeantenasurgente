@@ -1,3 +1,4 @@
+import { provincialFocus } from './fuentes-provincial.mjs';
 import { townId, services as compactServices, guides as practicalGuides, provinceHints } from './fuentes-cobertura.mjs';
 import { orientacionProvincial, ayudaMunicipal } from './orientacion-provincial.mjs';
 import { fichasPrioritarias } from './fichas-prioritarias.mjs';
@@ -1137,6 +1138,9 @@ if (compact) {
     [tolosaPhoto[0], 'La foto documenta el estado del mástil tras las rachas, antes de la sustitución.'],
     [zarautzCameraPhoto[0], 'La instalación se hizo con panel solar y conexión móvil porque no había suministro ni internet fijo.'],
   ]);
+  for (const focus of Object.values(provincialFocus)) {
+    for (const [file, , body] of focus.cases) caseCopy.set(file, body);
+  }
   const cardCase = (c, small = false) => {
     const [, label, heading, photo] = c;
     const [file, alt, , , ext = 'webp'] = photo;
@@ -1181,7 +1185,8 @@ if (compact) {
     '<li>' + link(guidePaths.get(id), guideMap.get(id)[1]) + '</li>').join('') + '</ul>';
   const serviceSections = compactServices.map(([id, title, copy, guide]) =>
     '<article class="card" id="servicio-' + id + '"><h3>' + esc(title) + '</h3><p>' + esc(copy) + '</p>'
-    + link(guidePaths.get(guide), 'Qué comprobar antes de pedir visita', 'text-link') + '</article>').join('');
+    + (id === 'comunidades' ? link('/bizkaia/#servicio-provincial', 'Antenas comunitarias en Bilbao y Bizkaia', 'text-link')
+      : link(guidePaths.get(guide), 'Qué comprobar antes de pedir visita', 'text-link')) + '</article>').join('');
   const starterCases = [bilbaoCasePhoto, durangoPhoto, banezaPhoto, corralesPhotos[0], salasPhoto, sestaoPhoto]
     .map(photo => cases.find(c => c[3][0] === photo[0]));
   const firstChecks = '<section class="section wrap" id="primeras-comprobaciones"><h2>Qué está fallando</h2>'
@@ -1248,6 +1253,20 @@ if (compact) {
       ? 'Instalación y reparación de antenas TDT en Ribadesella. Confirma la disponibilidad para el punto concreto de la visita.'
       : area.intro;
     const localCases = cases.filter(c => areaForCase(c).url === area.url);
+    const focus = provincialFocus[area.key];
+    if (!focus) throw new Error('Falta el enfoque de ' + area.name);
+    const focusCaseLinks = focus.cases.map(([file, label]) => {
+      const match = localCases.find(c => c[3][0] === file);
+      if (!match) throw new Error('Caso provincial sin foto atribuida: ' + area.name + ' ' + file);
+      return '<li>' + link('#' + caseId(match), label, 'text-link') + '</li>';
+    }).join('');
+    const destination = isAsturias ? ribadesella.name : area.name;
+    const highlights = '<section class="section wrap regional-focus" id="servicio-provincial">'
+      + '<div class="regional-focus-grid"><div class="prose"><p class="kicker">Instalación y reparación</p><h2>'
+      + esc(focus.heading) + '</h2><p>' + esc(focus.intro) + '</p><h3>' + esc(focus.question) + '</h3><p>'
+      + esc(focus.answer) + '</p></div><aside class="note"><h3>' + (isAsturias ? 'Aviso documentado' : 'Casos documentados') + '</h3>'
+      + '<ul>' + focusCaseLinks + '</ul><div class="actions">' + link(wa(destination, focus.request), 'Consultar por WhatsApp', 'btn whatsapp')
+      + '</div></aside></div></section>';
     const show = [...area.places].sort(byName).map(place =>
       '<li id="' + townId(place) + '"><span>' + esc(place.name) + '</span>'
       + (place.capital && normalize(place.capital) !== normalize(place.name) ? '<small>' + esc(place.capital) + '</small>' : '')
@@ -1261,10 +1280,11 @@ if (compact) {
     }, []));
     const namedList = show.replace(/(<li id="([^"]+)">[\s\S]*?)(<\/li>)/g,
       (_, lead, id, close) => lead + (townCases.has(id) ? ' ' + link('#' + caseId(townCases.get(id)), 'Trabajo o aviso', 'town-case-link') : '') + close);
-    add(area.url, 'Antenista en ' + area.name + ' | Antenas TDT y SAT | Antenista Fuentes',
-      'Instalación y reparación de antenas en ' + area.name + '. Consulta el listado de municipios, ayuda para preparar la visita y disponibilidad de desplazamiento.',
-      smallHero('Cobertura · Antenista Fuentes', 'Antenista en ' + area.name, intro, area.name, false)
-      + '<section class="section wrap compact-area" id="municipios"><h2>Municipios de ' + esc(area.name) + '</h2>'
+    add(area.url, focus.title,
+      focus.description,
+      smallHero('Cobertura · Antenista Fuentes', 'Antenista en ' + (isAsturias ? 'Ribadesella, Asturias' : area.name), intro, destination, false)
+      + highlights
+      + '<section class="section wrap compact-area" id="municipios"><h2>' + (isAsturias ? 'Localidad atendida en Asturias' : 'Municipios de ' + esc(area.name)) + '</h2>'
       + '<p class="intro">Dinos también el barrio, pedanía o núcleo si no coincide con el municipio. Confirmamos cada visita al contactar.</p>'
       + '<details class="compact-town-list"' + (isAsturias ? ' open' : '') + '><summary>'
       + (isAsturias ? 'Ribadesella' : 'Ver los ' + area.places.length + ' municipios de ' + esc(area.name)) + '</summary>'
@@ -1279,7 +1299,7 @@ if (compact) {
         + '</h2><div class="cards compact-cases">' + localCases.map(c => cardCase(c)).join('') + '</div></section>' : '')
       + '<section class="section wrap"><h2>Servicios de Antenista Fuentes</h2><p class="intro">Antena individual o comunitaria, parabólica, portero o videoportero. El tipo de instalación y la ubicación nos sirven para preparar la visita.</p><div class="actions">'
       + link('/#servicios', 'Ver qué instalamos y reparamos', 'btn dark') + link(tel, 'Llamar', 'btn') + '</div></section>',
-      { trail:[homeTrail,[area.name,area.url]], area:area.name, contactPlace:area.name,
+      { trail:[homeTrail,[area.name,area.url]], area:destination, contactPlace:destination,
         type:'Instalación y reparación de antenas' });
   }
 
@@ -1288,7 +1308,7 @@ if (compact) {
       .replaceAll('href="/servicios/"', 'href="/#servicios"')
       .replaceAll('href="/trabajos/"', 'href="/#trabajos-destacados"')
       .replaceAll('href="/ayuda-antenas/"', 'href="/#resintonizar"')
-      .replace('href="/assets/site.css"', 'href="/assets/site.css?v=fuentes-provincias-' + (path === '/' ? '2' : '1') + '"')
+      .replace('href="/assets/site.css"', 'href="/assets/site.css?v=fuentes-provincias-' + (path === '/' ? '2' : compactAreas.some(a => a.url === path) ? '3' : '1') + '"')
       .replace('</head>', '<script src="/assets/abrir-municipio.js" defer></script></head>');
   }
   for (const [from,to] of redirects) {

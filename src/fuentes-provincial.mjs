@@ -1,0 +1,105 @@
+// Cada provincia conserva su URL. Las pruebas son orientativas; los casos citados
+// son únicamente los que ya forman parte del inventario de Antenista Fuentes.
+export const provincialFocus = {
+  bizkaia: {
+    title: 'Reparación de antenas comunitarias en Bilbao y Bizkaia',
+    description: 'Antenas TDT individuales y colectivas en Bizkaia. Averías de cabecera y tomas, casos reales en Bilbao y cobertura por municipio.',
+    heading: 'Reparación de antenas comunitarias en Bilbao',
+    intro: 'Si varios vecinos pierden la TDT, nos interesa saber si son las mismas cadenas y si el fallo coincide en una escalera o en todo el edificio. Con el acceso al cuarto común autorizado, comparamos la señal a la salida de la cabecera con la que llega a una toma afectada. Si el fallo se limita a una vivienda, empezamos por ahí.',
+    question: 'Qué anotar antes de llamar al administrador',
+    answer: 'Pide a dos vecinos que comprueben los mismos canales. Anota planta, escalera y hora del fallo, y confirma quién puede abrir el recinto de telecomunicaciones. Un piso que conserva la señal sirve de referencia para distinguir una avería general de un problema en el reparto.',
+    cases: [
+      ['bilbao-centro-antena-tdt', 'Bilbao centro: cadenas que se cortaban a determinadas horas', 'La instalación había perdido blindaje. Se sustituyeron la antena TDT, el previo y su fuente de alimentación, y los cortes se resolvieron. No se trató como una simple pérdida de sintonía.'],
+      ['bilbao-cabecera-modular', 'Cabeceras comunitarias en Bilbao', 'En las fotografías de Arbolantxa y Cortes se ven equipos de cabecera y distribución. En una revisión de cabecera interesa comparar la señal que sale del equipo con la que llega a viviendas de diferentes plantas.'],
+    ],
+    request: 'necesito revisar la señal TDT de una comunidad',
+  },
+  alava: {
+    title: 'Antenas TDT y nuevas tomas de TV en Álava',
+    description: 'Instalación de antenas y tomas de televisión en Álava. Qué revisar antes de ampliar el cableado, casos en Amurrio y Laudio y listado de municipios.',
+    heading: 'Añadir una toma de TV sin perder señal en las demás',
+    intro: 'Si quieres llevar la televisión a otra planta o habitación, parte de una toma que funcione. Indícanos la ubicación de la nueva, cuántas se usan actualmente y si quieres TDT, satélite o ambos. Eso ayuda a decidir si se puede aprovechar la distribución o conviene separar un tramo.',
+    question: 'Cómo comprobar que la ampliación ha quedado bien',
+    answer: 'Pide que al terminar se pruebe tanto la toma nueva como una que ya funcionaba antes. Si solo necesitas más puntos de TV no des por hecho que hay que sustituir la antena: primero hay que comprobar la señal disponible y el recorrido del cable.',
+    cases: [
+      ['amurrio-antena-caida', 'Amurrio: antena caída', 'La foto documenta el estado de la antena sobre el tejado antes de repararla. En una visita así, se revisan el soporte y la bajante antes de probar las tomas interiores.'],
+      ['llodio-fermax-grupo-fonico', 'Laudio: reparación de audio Fermax', 'La intervención se hizo sobre el grupo fónico PVT9696 del equipo comunitario existente. La placa existente tenía pulsadores individuales para cada vivienda.'],
+    ],
+    request: 'quiero instalar o revisar una toma de televisión',
+  },
+  gipuzkoa: {
+    title: 'Antenista TDT en Gipuzkoa | Medición de señal y reparación',
+    description: 'Instalación y reparación de antenas en Gipuzkoa. Medición de TDT, revisión de distribución y casos de Deba, Arrasate y Tolosa.',
+    heading: 'Separar un fallo de recepción de una pérdida en las tomas',
+    intro: 'Que el televisor marque mucha señal no dice por sí solo si la imagen será estable. Si los cortes se repiten en varios canales, medimos nivel y calidad en los puntos que ayudan a aislar el problema: primero donde entra la señal y después en el tramo que la lleva al televisor.',
+    question: '¿Solo falla una habitación?',
+    answer: 'Comprueba la misma cadena con el mismo televisor y el mismo cable corto en otra toma. Si falla solo en la primera, interesa comparar ese ramal con una toma de referencia antes de mover la antena.',
+    cases: [
+      ['deba-medicion-promax', 'Deba: medición de TDT y revisión de la distribución', 'El caso documenta medición con Promax y fotografías de antenas terrestres y parabólica, además de una central Rover Polar con repartidores. No hace falta que TDT y satélite fallen por la misma causa.'],
+      ['udala-arrasate-dos-antenas-tdt', 'Udala, Arrasate: dos antenas para recuperar canales', 'Se utilizaron dos antenas terrestres y un amplificador multibanda. Fue una solución para aquella instalación, no una recomendación automática para todas las viviendas de la zona.'],
+    ],
+    request: 'necesito medir la señal de la antena',
+  },
+  burgos: {
+    title: 'Instalación y reparación de antenas TDT en Burgos',
+    description: 'Antenas TDT y parabólicas en Burgos. Cómo preparar el cable de antena antes de una reforma, caso en Salas de los Infantes y cobertura provincial.',
+    heading: 'Prepara la antena antes de cerrar las paredes',
+    intro: 'Si vas a reformar una vivienda, señala qué habitaciones tendrán TV y dónde quedará el reparto. Indica si alguna toma necesita también satélite. Tener ese recorrido definido antes de cerrar paredes permite decidir qué cable se conserva, dónde dejar un registro y cómo evitar un empalme inaccesible.',
+    question: 'Qué decir si vives en un núcleo fuera del casco',
+    answer: 'Indica el municipio y el nombre del núcleo. Si ya hay un mástil o una parabólica, envía una foto desde un lugar seguro y explica qué señal quieres conservar. La orientación y el tipo de montaje se valoran donde se hará la instalación.',
+    cases: [
+      ['salas-infantes-ellipse-avenida-castrillo', 'Salas de los Infantes: montaje de una Televés Ellipse', 'La foto muestra el montaje de una antena TDT Televés Ellipse con dipolo activo en la avenida Castrillo. La elección del lugar y del equipo responde a ese trabajo concreto.'],
+    ],
+    request: 'quiero preparar la instalación de antena para una reforma',
+  },
+  leon: {
+    title: 'Antenas TDT y parabólicas en León | Instalación y reparación',
+    description: 'Antenas terrestres y parabólicas en León. Cómo distinguir averías de TDT y satélite, instalación documentada en Villablino y municipios atendidos.',
+    heading: 'Televisión terrestre y satélite: qué falla y qué sigue funcionando',
+    intro: 'Si recibes ambas señales, comprueba dónde aparece el mensaje «sin señal»: en el modo Antena del televisor o en el receptor de satélite. Dinos si fallan todas las tomas, si el problema se limita a un equipo y qué cadenas intentas recuperar. Eso evita revisar una rama que aún funciona.',
+    question: 'Si quieres añadir satélite a una instalación existente',
+    answer: 'Indica qué receptores necesitarás y si se usarán varias habitaciones a la vez. Comprobamos la distribución actual antes de decidir si conviene aprovechar parte del cable o separar señales.',
+    cases: [
+      ['villablino-antena-tdt-tres-parabolicas', 'Villablino: TDT y tres parabólicas', 'Montaje de una antena terrestre y tres parabólicas para Astra, Hot Bird y recepción por satélite, con una central amplificadora de TV y SAT. La foto documenta la instalación exterior.'],
+      ['la-baneza-videoportero-ip-dahua', 'La Bañeza: videoportero IP', 'Montaje Dahua con monitor Wi-Fi, cable UTP y switch PoE. En una consulta similar conviene saber si ya hay cable de red desde la entrada hasta el equipo interior.'],
+    ],
+    request: 'necesito revisar TDT o parabólica',
+  },
+  cantabria: {
+    title: 'Reparación de antenas TDT en Cantabria | Antenista Fuentes',
+    description: 'Reparación de antenas de TV en Cantabria. Qué comprobar tras viento o lluvia y casos de Castro Urdiales, Los Corrales de Buelna y Torrelavega.',
+    heading: 'La televisión empezó a fallar después del viento o la lluvia',
+    intro: 'Si el corte apareció tras el temporal, indica si se pierde toda la TDT o solo algunas cadenas, y si ocurre en una toma o en todas. Revisamos fijación, orientación y conexiones exteriores y comprobamos qué señal llega dentro. La solución puede estar en el soporte, en la captación o en la bajante.',
+    question: 'Cuándo una foto ayuda y cuándo no debes acercarte',
+    answer: 'Con una foto desde el suelo se puede orientar el aviso si no hay riesgo. Si hay piezas que cuelgan o riesgo de caída, mantén la zona despejada y no toques ni el cable ni el mástil.',
+    cases: [
+      ['castro-urdiales-antena-tdt-amplificador', 'Castro Urdiales: renovación de antena y amplificación', 'Se renovó la antena de TDT, el amplificador de mástil y la fuente de alimentación. La foto deja ver el conjunto exterior y el amplificador fijado al mástil.'],
+      ['corrales-buelna-antenas-cubierta', 'Los Corrales de Buelna: recuperar canales', 'Se sustituyeron las antenas y se montaron dos para recuperar la recepción. Cuando faltan varios canales, conviene identificar cuáles antes de decidir cuántas antenas hacen falta.'],
+    ],
+    request: 'quiero revisar una antena que ha empezado a fallar',
+  },
+  'la-rioja': {
+    title: 'Antenas y videoporteros en La Rioja | Antenista Fuentes',
+    description: 'Antenas TDT, porteros y videoporteros en La Rioja. Qué comparar al renovar un portal y cómo preparar una revisión de señal antes de pedir cita.',
+    heading: 'Renovar el videoportero sin presupuestar a ciegas',
+    intro: 'Para pasar de audio a vídeo, lo primero es identificar el sistema actual, contar las viviendas y entradas y medir la placa del portal. Con esos datos se puede valorar qué cableado se conserva y si el nuevo marco necesita obra. Una oferta que incluye remates o todos los monitores no es equivalente a otra que solo incluye la placa.',
+    question: 'Y si el problema es la TDT de una segunda vivienda',
+    answer: 'Antes de dar el aviso, comprueba qué entrada usa el televisor y qué canales conserva. Indica si el problema se repite en otra toma y cuándo habrá alguien para abrir. Con eso se prepara mejor la prueba de la instalación existente.',
+    cases: [
+      ['najera-videoportero-tegui-antes', 'Nájera: equipo existente antes de la renovación', 'La foto permite ver el videoportero convencional. Está previsto sustituirlo por Tegui Serie 8 con monitor Classe 100; la imagen muestra el estado anterior.'],
+    ],
+    request: 'quiero valorar una renovación de videoportero',
+  },
+  asturias: {
+    title: 'Antenista en Ribadesella, Asturias | Reparación TDT',
+    description: 'Instalación y reparación de antenas TDT en Ribadesella. Qué hacer si el viento mueve la antena y cómo confirmar una visita.',
+    heading: 'Qué hacer si la antena de Ribadesella ha caído o se ha movido',
+    intro: 'Si ves el soporte ladeado o piezas sueltas, mantén las distancias. No subas a la cubierta ni intentes recuperar señal girando el mástil. Para una avería sin peligro visible, comprueba si otra televisión de la vivienda recibe la TDT y apunta desde cuándo ocurre.',
+    question: 'Qué necesitamos saber para organizar la visita',
+    answer: 'Indica el punto concreto de Ribadesella, el tipo de vivienda, si el cable o el mástil se han desplazado y si se perdió también la señal de otras tomas. Una foto solo sirve si puede hacerse con seguridad desde el suelo.',
+    cases: [
+      ['ribadesella-antena-tdt-caida', 'Aviso de una antena caída tras una tormenta', 'La foto es anterior a la intervención. La sustitución está prevista.'],
+    ],
+    request: 'necesito revisar una antena TDT dañada',
+  },
+};
