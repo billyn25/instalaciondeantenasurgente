@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { ampliaciones, diagnosticos, fichas, provincias, servicioProvincial, servicios, trabajos } from './contenido.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const compact = process.env.FUENTES_LEGACY !== '1';
 const output = new URL('../dist/', import.meta.url);
 const base = 'https://instalaciondeantenasurgente.com';
 const brand = 'Antenista Fuentes';
@@ -167,7 +168,7 @@ const organization = {
   url: base + '/',
   logo: base + '/assets/logo.svg',
   telephone: phone,
-  areaServed: [...areaNames, ribadesella.name],
+  areaServed: [...areaNames, compact ? asturias.name : ribadesella.name],
 };
 
 function link(href, label, className = '') {
@@ -191,7 +192,7 @@ const mapAreas = ['24089', '39075', '48020', '20069', '01059', '09059', '26089']
 const footer = `<footer class="footer" id="mapa-cobertura"><div class="wrap">
 <div class="footer-coverage">
   <div class="footer-intro"><p class="kicker dot">Zonas de servicio</p>
-<h2>¿Hasta dónde llegamos?</h2><p>Desde nuestra base en Bilbao organizamos visitas en las provincias del mapa y en Ribadesella, Asturias. Consulta la cobertura y la disponibilidad para la dirección del aviso.</p></div>
+<h2>¿Hasta dónde llegamos?</h2><p>Desde nuestra base en Bilbao organizamos visitas en las provincias del mapa${compact ? ', incluida Asturias' : ' y en Ribadesella, Asturias'}. Consulta la cobertura y la disponibilidad para la dirección del aviso.</p></div>
   <div class="footer-map" role="group" aria-label="Mapa de zonas de servicio">
     <img src="/assets/mapa-cobertura.svg" alt="" width="${mapWidth}" height="${mapHeight}" loading="lazy">
     <span class="footer-map-north" aria-hidden="true">↑ N</span>
@@ -200,7 +201,7 @@ const footer = `<footer class="footer" id="mapa-cobertura"><div class="wrap">
   </div>
   <nav class="footer-zones" aria-label="Provincias con servicio de antenista">
     <ul>${mapAreas.map(({ url, name, number }) =>
-      `<li><a href="${esc(url)}"><span aria-hidden="true">${number}</span>${esc(name)}</a></li>`).join('')}<li><a href="/asturias/">Asturias · Ribadesella</a></li></ul>
+      `<li><a href="${esc(url)}"><span aria-hidden="true">${number}</span>${esc(name)}</a></li>`).join('')}<li><a href="/asturias/">Asturias${compact ? '' : ' · Ribadesella'}</a></li></ul>
     <a class="footer-search" href="/#zonas">Ver todos los municipios <span aria-hidden="true">↗</span></a>
   </nav>
 </div>
@@ -372,7 +373,7 @@ function search(area) {
   <div><p class="kicker">Cobertura por municipio</p><h2 id="buscar-municipio">${area ? 'Busca tu municipio en ' + esc(area.name) : 'Encuentra tu pueblo'}</h2>
   <p>Busca por nombre o consulta el <a href="${area ? '#municipios' : '#zonas'}">${area ? 'listado de municipios' : 'listado de provincias'}</a>.</p></div>
   <div><form role="search" data-search aria-labelledby="buscar-municipio"><div class="search-controls">
-  <label>Municipio<input type="search" placeholder="Ej. Zalla o Lerma" autocomplete="off" aria-controls="resultados-municipios"></label>
+  <label>Municipio<input type="search" placeholder="${area?.name === 'Asturias' ? 'Ej. Llanes o Gijón' : 'Ej. Zalla o Lerma'}" autocomplete="off" aria-controls="resultados-municipios"></label>
   <label>Provincia<select><option value="">Todas las provincias</option>${[...areaNames, asturias.name].map((name) => '<option' + (name === area?.name ? ' selected' : '') + '>' + esc(name) + '</option>').join('')}</select></label>
   </div></form><p id="estado-busqueda" aria-live="polite"></p><ul id="resultados-municipios" class="search-results"></ul>
   <noscript>Consulta los municipios en el listado por provincia.</noscript></div></div></section>`;
@@ -429,7 +430,7 @@ function add(path, title, description, content, options = {}) {
   });
   if (type) data.push({
     '@type': 'Service', '@id': url + '#servicio', name: type, description, url,
-    provider: { '@id': organization['@id'] }, areaServed: area ?? [...areaNames, ribadesella.name],
+    provider: { '@id': organization['@id'] }, areaServed: area ?? [...areaNames, compact ? asturias.name : ribadesella.name],
   });
   if (path === '/') data.push({ '@type': 'WebSite', '@id': base + '/#web', name: brand, url, inLanguage: 'es' });
 
@@ -1116,10 +1117,12 @@ add('/404.html', 'Página no encontrada | Antenista Fuentes', 'Accede a la porta
 
 // La construcción anterior conserva los contenidos y el inventario histórico para
 // comprobar la migración. No se publica ninguna de sus fichas en el modo compacto.
-const compact = process.env.FUENTES_LEGACY !== '1';
 const redirects = new Map();
 ribadesella.code = '33056';
-const compactAreas = [...areaMap.values(), { ...asturias, key: 'asturias', places: [ribadesella] }];
+const asturianPlaces = Object.entries(read('data/asturias.json')).map(([code, name]) =>
+  code === ribadesella.code ? ribadesella : { code, name });
+if (asturianPlaces.length !== 78 || !asturianPlaces.includes(ribadesella)) throw new Error('Inventario incompleto de Asturias');
+const compactAreas = [...areaMap.values(), { ...asturias, key: 'asturias', places: asturianPlaces }];
 if (compact) {
   const historical = new Map(pages);
   const oldServices = new Map(compactServices.map(([id]) => ['/servicios/' + id + '/', '/#servicio-' + id]));
@@ -1147,6 +1150,7 @@ if (compact) {
     const picture = small ? image(photo) : '<a href="/assets/trabajos/' + esc(file + '.' + ext) + '">' + image(photo) + '</a>';
     return '<article class="card compact-case"' + (small ? '' : ' id="' + caseId(c) + '"') + '>' + picture
       + '<p class="kicker">' + esc(label) + '</p><h3>' + esc(heading) + '</h3>'
+      + (!small && file === ribadesellaPhoto[0] ? '<span id="ribadesella-antena-caida"></span>' : '')
       + (small ? '<p>' + link(caseHref(c), 'Ver el trabajo', 'text-link') + '</p>'
         : '<p>' + esc(caseCopy.get(file) || alt + '.') + '</p>') + '</article>';
   };
@@ -1158,7 +1162,7 @@ if (compact) {
     ['leon', '24089 24115 24142 24222 24008 24010 24014 24202 24188 24030 24070 24134 24157 24056 24209 24139'.split(' ')],
     ['cantabria', '39075 39020 39087 39016 39052 39008 39073 39025 39079 39035 39085 39059 39012 39042 39006 39028'.split(' ')],
     ['la-rioja', '26089 26071 26036 26018 26084 26011 26168 26102 26138 26021 26125 26064 26105 26047 26046 26061'.split(' ')],
-    ['asturias', '33056'.split(' ')],
+    ['asturias', '33044 33024 33004 33056 33036 33066 33031 33037 33016 33076 33012 33026 33011 33073 33034 33041'.split(' ')],
   ]);
   const provinceNav = '<nav aria-label="Provincias y localidades destacadas" id="pueblos-destacados" class="compact-featured-towns">'
     + compactAreas.map(a => {
@@ -1258,7 +1262,7 @@ if (compact) {
     const [advice, key] = provinceHints[area.key];
     const isAsturias = area.key === 'asturias';
     const intro = isAsturias
-      ? 'Instalación y reparación de antenas TDT en Ribadesella. Confirma la disponibilidad para el punto concreto de la visita.'
+      ? 'Instalación y reparación de antenas TDT y parabólicas en Asturias. Busca tu concejo y dinos el núcleo o la dirección para confirmar la visita.'
       : area.intro;
     const localCases = cases.filter(c => areaForCase(c).url === area.url);
     const focus = provincialFocus[area.key];
@@ -1268,7 +1272,7 @@ if (compact) {
       if (!match) throw new Error('Caso provincial sin foto atribuida: ' + area.name + ' ' + file);
       return '<li>' + link('#' + caseId(match), label, 'text-link') + '</li>';
     }).join('');
-    const destination = isAsturias ? ribadesella.name : area.name;
+    const destination = area.name;
     const highlights = '<section class="section wrap regional-focus" id="servicio-provincial">'
       + '<div class="regional-focus-grid"><div class="prose"><p class="kicker">Instalación y reparación</p><h2>'
       + esc(focus.heading) + '</h2><p>' + esc(focus.intro) + '</p><h3>' + esc(focus.question) + '</h3><p>'
@@ -1279,7 +1283,7 @@ if (compact) {
       '<li id="' + townId(place) + '"><span>' + esc(place.name) + '</span>'
       + (place.capital && normalize(place.capital) !== normalize(place.name) ? '<small>' + esc(place.capital) + '</small>' : '')
       + '</li>').join('');
-    const localGuides = [key];
+    const localGuides = isAsturias ? [key, 'comparar-tomas', 'terrestre-o-satelite'] : [key];
     const townCases = new Map(localCases.reduce((entries,c) => {
       const [path] = c[4].split('#');
       const place = area.places.find(p => p.url === path);
@@ -1290,12 +1294,13 @@ if (compact) {
       (_, lead, id, close) => lead + (townCases.has(id) ? ' ' + link('#' + caseId(townCases.get(id)), 'Trabajo o aviso', 'town-case-link') : '') + close);
     add(area.url, focus.title,
       focus.description,
-      smallHero('Cobertura · Antenista Fuentes', 'Antenista en ' + (isAsturias ? 'Ribadesella, Asturias' : area.name), intro, destination, false)
+      smallHero('Cobertura · Antenista Fuentes', 'Antenista en ' + area.name, intro, destination, false)
       + highlights
-      + '<section class="section wrap compact-area" id="municipios"><h2>' + (isAsturias ? 'Localidad atendida en Asturias' : 'Municipios de ' + esc(area.name)) + '</h2>'
+      + (isAsturias ? search(area) : '')
+      + '<section class="section wrap compact-area" id="municipios"><h2>' + (isAsturias ? 'Los 78 concejos de Asturias' : 'Municipios de ' + esc(area.name)) + '</h2>'
       + '<p class="intro">Dinos también el barrio, pedanía o núcleo si no coincide con el municipio. Confirmamos cada visita al contactar.</p>'
-      + '<details class="compact-town-list"' + (isAsturias ? ' open' : '') + '><summary>'
-      + (isAsturias ? 'Ribadesella' : 'Ver los ' + area.places.length + ' municipios de ' + esc(area.name)) + '</summary>'
+      + '<details class="compact-town-list"><summary>'
+      + (isAsturias ? 'Ver los 78 concejos de Asturias' : 'Ver los ' + area.places.length + ' municipios de ' + esc(area.name)) + '</summary>'
       + '<ul class="compact-towns">' + namedList + '</ul></details>'
       + '<div class="actions">' + link(wa(area.name), 'Confirmar visita por WhatsApp', 'btn whatsapp')
       + link('/#zonas', 'Cambiar de provincia', 'btn dark') + '</div></section>'
@@ -1307,7 +1312,7 @@ if (compact) {
         + '</h2><div class="cards compact-cases">' + localCases.map(c => cardCase(c)).join('') + '</div></section>' : '')
       + '<section class="section wrap"><h2>Servicios de Antenista Fuentes</h2><p class="intro">Antena individual o comunitaria, parabólica, portero o videoportero. El tipo de instalación y la ubicación nos sirven para preparar la visita.</p><div class="actions">'
       + link('/#servicios', 'Ver qué instalamos y reparamos', 'btn dark') + link(tel, 'Llamar', 'btn') + '</div></section>',
-      { trail:[homeTrail,[area.name,area.url]], area:destination, contactPlace:destination,
+      { trail:[homeTrail,[area.name,area.url]], area:destination, contactPlace:destination, searchEnabled:isAsturias,
         type:'Instalación y reparación de antenas' });
   }
 
@@ -1343,7 +1348,14 @@ const searchRows = [...towns.values()].map((place) => [
   place.name, place.province.name, compact ? place.province.url + '#' + townId(place) : place.url, compact ? '' : place.center?.name ?? '',
   normalize([place.name, place.official, place.capital, place.alias].join(' ')),
 ]);
-searchRows.push([ribadesella.name, asturias.name, compact ? asturiasUrl + '#' + townId(ribadesella) : ribadesella.url, '', normalize(ribadesella.name + ' Ribeseya')]);
+const asturianAliases = {
+  '33024':'Xixón', '33044':'Uviéu', '33034':'Luarca', '33066':'Pola de Siero Lugones Llugones',
+  '33056':'Ribeseya', '33012':'Cangues d’Onís', '33032':'Pola de Laviana', '33045':'Arriondas Les Arriondes',
+};
+for (const place of compact ? asturianPlaces : [ribadesella]) {
+  searchRows.push([place.name, asturias.name, compact ? asturiasUrl + '#' + townId(place) : place.url,
+    '', normalize(place.name + ' ' + (asturianAliases[place.code] || ''))]);
+}
 searchRows.sort(([a], [b]) => collator.compare(a, b));
 writeFileSync(join(dist, 'assets/municipios.json'), JSON.stringify(searchRows));
 

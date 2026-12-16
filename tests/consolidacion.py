@@ -15,10 +15,10 @@ for source,target in redirects.items():
     assert path in urls and f'id="{frag}"' in cache[path]
     assert not (d/source.strip('/')/'index.html').exists()
 counts={p:len(re.findall(r'<li id="pueblo-\d{5}">',s)) for p,s in cache.items() if p!='/'}
-assert sorted(counts.values())==[1,51,88,102,113,174,211,371]
+assert sorted(counts.values())==[51,78,88,102,113,174,211,371]
 results=json.loads((d/'assets/municipios.json').read_text())
-assert len(results)==sum(counts.values())==1111
-assert len({r[2] for r in results})==1111
+assert len(results)==sum(counts.values())==1188
+assert len({r[2] for r in results})==1188
 for name,prov,target,_,normalized in results:
     path,frag=target.split('#')
     assert f'<li id="{frag}"><span>' in cache[path], (name,path,frag)
@@ -30,7 +30,7 @@ print('9 URLs,',len(redirects),'301 directos y',len(results),'resultados de muni
 # Los destacados deben estar visibles en el HTML y llevar a un municipio de su provincia.
 nav = re.search(r'<nav [^>]*id="pueblos-destacados"[^>]*>(.*?)</nav>', cache['/'], re.S)[1]
 assert not any(mark in nav for mark in ('<details', ' hidden', 'aria-hidden'))
-expected = {'/bizkaia/':16,'/alava/':16,'/gipuzkoa/':16,'/burgos/':16,'/leon/':16,'/cantabria/':16,'/la-rioja/':16,'/asturias/':1}
+expected = {'/bizkaia/':16,'/alava/':16,'/gipuzkoa/':16,'/burgos/':16,'/leon/':16,'/cantabria/':16,'/la-rioja/':16,'/asturias/':16}
 observed = {}
 for path, entries in re.findall(r'<section><h3><a href="([^"]+)">[^<]+</a></h3><ul>(.*?)</ul>', nav, re.S):
     links = re.findall(r'<li><a href="([^"]+)">([^<]+)</a></li>', entries)
@@ -41,3 +41,11 @@ for path, entries in re.findall(r'<section><h3><a href="([^"]+)">[^<]+</a></h3><
     observed[path] = len(links)
 assert observed == expected, observed
 print(sum(observed.values()), 'municipios destacados y enlaces comprobados.')
+
+asturias = {r[2].split('#')[1].removeprefix('pueblo-'):r for r in results if r[1]=='Asturias'}
+assert set(asturias) == {f'33{i:03}' for i in range(1,79)}
+assert 'gijon xixon' in asturias['33024'][4] and 'oviedo uvieu' in asturias['33044'][4]
+assert 'valdes luarca' in asturias['33034'][4]
+assert '<option selected>Asturias</option>' in cache['/asturias/']
+assert 'id="ribadesella-antena-caida"' in cache['/asturias/']
+assert redirects['/asturias/ribadesella/']=='/asturias/#pueblo-33056'

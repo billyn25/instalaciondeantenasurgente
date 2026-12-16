@@ -47,9 +47,9 @@ Conecta la rama `main` en Netlify y configura `instalaciondeantenasurgente.com` 
 ## Edición por provincias
 
 La salida de producción reúne la oferta comercial en la portada y en ocho páginas
-provinciales. Los 1.111 nombres se imprimen en HTML, dentro de listados desplegables,
+provinciales. Los 1.188 nombres se imprimen en HTML, dentro de listados desplegables,
 y el buscador abre el municipio en su propia provincia, sin fichas duplicadas.
-Asturias conserva el alcance documentado en Ribadesella. Las guías propias se
+Asturias reúne los 78 concejos de la [reseña municipal de SADEI](https://www.sadei.es/sadei/resena-estadistica-de-los-municipios-asturianos/resena-estadistica-de-los-municipios-asturianos.-aplicacion-de-consulta_1547_341_4180_0_1_publi.html). Ribadesella conserva su aviso documentado. Las guías propias se
 editan en `src/fuentes-cobertura.mjs`; las fotos y los hechos de los casos proceden
 del inventario de este repositorio.
 

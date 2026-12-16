@@ -51,5 +51,5 @@ export const provinceHints = {
   leon: ['Si tienes TDT y parabólica, dinos cuál dejó de funcionar y en qué receptor. Una no tiene por qué fallar por la otra.', 'terrestre-o-satelite'],
   cantabria: ['Tras viento o lluvia, anota si fallan todas las tomas y toma fotos solo desde el suelo y fuera de la zona de caída.', 'despues-del-viento'],
   'la-rioja': ['Si el portal quiere pasar de audio a vídeo, separa en la consulta placa, monitores, cableado y remates.', 'presupuesto-portal'],
-  asturias: ['Para una antena desplazada o caída, describe el daño desde un lugar seguro. La zona documentada aquí es Ribadesella.', 'antena-cae'],
+  asturias: ['Para una antena desplazada o caída, describe el daño desde un lugar seguro. Dinos si el soporte está suelto o si el problema se aprecia solo en la pantalla.', 'antena-cae'],
 };

@@ -91,15 +91,15 @@ export const provincialFocus = {
     request: 'quiero valorar una renovación de videoportero',
   },
   asturias: {
-    title: 'Antenista en Ribadesella, Asturias | Reparación TDT',
-    description: 'Instalación y reparación de antenas TDT en Ribadesella. Qué hacer si el viento mueve la antena y cómo confirmar una visita.',
-    heading: 'Qué hacer si la antena de Ribadesella ha caído o se ha movido',
+    title: 'Antenista en Asturias | Reparación de antenas TDT y satélite',
+    description: 'Instalación y reparación de antenas TDT y parabólicas en Asturias. Busca entre los 78 concejos y consulta una visita para tu dirección.',
+    heading: 'Cómo orientar una avería de antena en Asturias',
     intro: 'Si ves el soporte ladeado o piezas sueltas, mantén las distancias. No subas a la cubierta ni intentes recuperar señal girando el mástil. Para una avería sin peligro visible, comprueba si otra televisión de la vivienda recibe la TDT y apunta desde cuándo ocurre.',
     question: 'Qué necesitamos saber para organizar la visita',
-    answer: 'Indica el punto concreto de Ribadesella, el tipo de vivienda, si el cable o el mástil se han desplazado y si se perdió también la señal de otras tomas. Una foto solo sirve si puede hacerse con seguridad desde el suelo.',
+    answer: 'Si fallan las mismas cadenas en dos viviendas del portal, anota las plantas y avisa a quien tenga acceso al cuarto común. En una casa, indica si fallan todas las tomas o solo una. Para confirmar el desplazamiento necesitamos el concejo y el núcleo, no solo el código postal.',
     cases: [
       ['ribadesella-antena-tdt-caida', 'Aviso de una antena caída tras una tormenta', 'La foto es anterior a la intervención. La sustitución está prevista.'],
     ],
-    request: 'necesito revisar una antena TDT dañada',
+    request: 'quiero consultar una instalación o avería de antena',
   },
 };
