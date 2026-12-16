@@ -1146,9 +1146,23 @@ if (compact) {
       + (small ? '<p>' + link(caseHref(c), 'Ver el trabajo', 'text-link') + '</p>'
         : '<p>' + esc(caseCopy.get(file) || alt + '.') + '</p>') + '</article>';
   };
-  const provinceNav = '<nav aria-label="Provincias" class="compact-provinces"><ul>'
-    + compactAreas.map(a => '<li>' + link(a.url, a.name + (a.key === 'asturias' ? ' · Ribadesella' : '')) + '</li>').join('')
-    + '</ul></nav>';
+  const visibleTowns = new Map([
+    ['bizkaia', ['48020', '48027', '48057']],
+    ['alava', ['01059', '01002']],
+    ['gipuzkoa', ['20069', '20029']],
+    ['burgos', ['09059', '09194']],
+    ['leon', ['24089', '24115']],
+    ['cantabria', ['39075', '39020']],
+    ['la-rioja', ['26089', '26071']],
+    ['asturias', ['33056']],
+  ]);
+  const provinceNav = '<nav aria-label="Provincias y localidades destacadas" id="pueblos-destacados" class="compact-featured-towns">'
+    + compactAreas.map(a => '<section><h3>' + link(a.url, a.name) + '</h3><ul>'
+      + visibleTowns.get(a.key).map(code => {
+        const town = a.places.find(p => p.code === code);
+        if (!town) throw new Error('Municipio destacado fuera de su provincia: ' + code);
+        return '<li>' + link(a.url + '#' + townId(town), town.name) + '</li>';
+      }).join('') + '</ul></section>').join('') + '</nav>';
   const updatedSearch = search();
   const guidePaths = new Map();
   for (const area of compactAreas) {
@@ -1211,8 +1225,8 @@ if (compact) {
     <figure class="hero-photo">${image(homeHeroPhoto, true)}</figure></div></section>
     <section class="section wrap" id="servicios"><p class="kicker">Viviendas y comunidades</p><h2>Qué instalamos y qué reparamos</h2>
     <div class="cards compact-services">${serviceSections}</div></section>
-    <section class="section surface" id="zonas"><div class="wrap"><p class="kicker">Cobertura</p><h2>Elige tu provincia</h2>
-    <p class="intro">Desde Bilbao organizamos el desplazamiento. En cada provincia tienes el listado de municipios y qué conviene comprobar antes de dar un aviso.</p>${provinceNav}</div></section>
+    <section class="section surface" id="zonas"><div class="wrap"><p class="kicker">Cobertura</p><h2>Pueblos y ciudades que atendemos</h2>
+    <p class="intro">Desde Bilbao organizamos el desplazamiento. Abre una localidad destacada o consulta el listado completo y las guías de su provincia.</p>${provinceNav}</div></section>
     ${updatedSearch}
     <section class="section wrap" id="trabajos-destacados"><p class="kicker">Fotografías propias</p><h2>Trabajos de Antenista Fuentes</h2>
     <div class="cards compact-cases">${starterCases.map(c => cardCase(c, true)).join('')}</div></section>
@@ -1269,12 +1283,12 @@ if (compact) {
         type:'Instalación y reparación de antenas' });
   }
 
-  for (const page of pages.values()) {
+  for (const [path, page] of pages) {
     page.html = page.html
       .replaceAll('href="/servicios/"', 'href="/#servicios"')
       .replaceAll('href="/trabajos/"', 'href="/#trabajos-destacados"')
       .replaceAll('href="/ayuda-antenas/"', 'href="/#resintonizar"')
-      .replace('href="/assets/site.css"', 'href="/assets/site.css?v=fuentes-provincias-1"')
+      .replace('href="/assets/site.css"', 'href="/assets/site.css?v=fuentes-provincias-' + (path === '/' ? '2' : '1') + '"')
       .replace('</head>', '<script src="/assets/abrir-municipio.js" defer></script></head>');
   }
   for (const [from,to] of redirects) {

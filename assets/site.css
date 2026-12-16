@@ -399,3 +399,11 @@ body.photo-viewer-open { position: fixed; width: 100%; overflow: hidden }
 .compact-more{margin-top:1rem}
 @media(max-width:430px){.compact-towns{grid-template-columns:minmax(0,1fr)}.compact-home .btn{width:auto}.compact-home .hero-photo{border-radius:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.compact-featured-towns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin-top:1.35rem}
+.compact-featured-towns section{border:1px solid #c4cfdf;border-top:3px solid #3156a0;background:#fff;border-radius:4px 4px 9px 9px;padding:.7rem .85rem}
+.compact-featured-towns h3{margin:0 0 .2rem}
+.compact-featured-towns h3 a,.compact-featured-towns li a{display:flex;align-items:center;width:fit-content;overflow-wrap:anywhere;min-height:44px}
+.compact-featured-towns ul{list-style:none;padding:0;margin:0}
+.compact-featured-towns li+li{border-top:1px solid #edf0f5}
+.compact-featured-towns li a{color:var(--muted);font-size:.94rem;font-weight:650}
+@media(min-width:380px) and (max-width:570px){.compact-featured-towns{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}}
