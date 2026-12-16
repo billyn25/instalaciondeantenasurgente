@@ -6,12 +6,14 @@ Web de instalación y reparación de antenas para instalaciondeantenasurgente.co
 
 Ejecuta `node src/build.mjs` con Node.js 22. El resultado se escribe en `dist/`. Netlify lee automáticamente el comando y el directorio de salida de `netlify.toml`. El sitio no tiene dependencias de instalación ni requiere variables de entorno.
 
-## Cobertura y contenido
+## Inventario histórico y contenido
+
+La edición por provincias descrita al final es la que se publica. Estos datos se conservan como fuente de cobertura, casos y rutas anteriores.
 
 - `src/contenido.mjs` contiene los municipios con página propia, su contenido, los servicios y los municipios con trabajos confirmados.
-- Las páginas municipales existentes cubren poblaciones principales y lugares con trabajos confirmados. Una nueva ficha necesita información útil propia; la población del municipio no basta para justificar otra página.
+- Las antiguas páginas municipales cubrían poblaciones principales y lugares con trabajos confirmados.
 - `data/municipios.json` registra el código INE, el nombre, la población a 1 de enero de 2025, latitud, longitud y capital municipal cuando tiene otro nombre.
-- El resto de municipios se enlaza a su apartado dentro de la página principal más cercana en línea recta en la misma provincia. Se confirma cada desplazamiento al contactar.
+- La versión anterior agrupaba municipios sin ficha por cercanía. En la nueva edición se consultan directamente en su provincia. Se confirma cada desplazamiento al contactar.
 - Los casos documentados enlazan la foto y la descripción de la intervención con su municipio. La galería general de equipos no acredita por sí sola un trabajo en un municipio concreto.
 
 ## Criterios para futuras actualizaciones
@@ -41,3 +43,17 @@ Revisión de las ocho provincias y prioridades editoriales: [12 de noviembre de 
 ## Publicación
 
 Conecta la rama `main` en Netlify y configura `instalaciondeantenasurgente.com` como dominio principal. Tras confirmar que responde por HTTPS, el sitemap estará en `https://instalaciondeantenasurgente.com/sitemap.xml`.
+
+## Edición por provincias
+
+La salida de producción reúne la oferta comercial en la portada y en ocho páginas
+provinciales. Los 1.111 nombres se imprimen en HTML, dentro de listados desplegables,
+y el buscador abre el municipio en su propia provincia, sin fichas duplicadas.
+Asturias conserva el alcance documentado en Ribadesella. Las guías propias se
+editan en `src/fuentes-cobertura.mjs`; las fotos y los hechos de los casos proceden
+del inventario de este repositorio.
+
+La compilación valida que las rutas anteriores tengan un 301 directo a la
+provincia y el municipio correspondiente, o a la sección que recoge su servicio,
+guía o experiencia. `FUENTES_LEGACY=1 node src/build.mjs` permite regenerar la
+versión anterior para inventario o reversión. No reenvíes el sitemap por rutina.

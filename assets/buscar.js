@@ -26,7 +26,7 @@ if (form) {
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = url;
-      link.textContent = 'Antenista en ' + name;
+      link.textContent = name;
       const note = document.createElement('small');
       note.textContent = area ? region + ' · cobertura de ' + area : region;
       item.append(link, note);

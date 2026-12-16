@@ -1,0 +1,55 @@
+export const townId = place => 'pueblo-' + place.code;
+
+export const services = [
+  ['reparacion', 'Reparación de antenas TDT', 'Si la imagen se congela, desaparecen canales o sale «sin señal», medimos en los puntos necesarios: antena, cabecera o toma. Antes de cambiar piezas, localizamos en qué tramo se pierde la calidad.', 'comparar-tomas'],
+  ['instalacion', 'Instalación de antenas y tomas de TV', 'Montamos antenas terrestres y ampliamos tomas. Antes de presupuestar, revisamos la sujeción, el recorrido del cable y qué elementos existentes se pueden aprovechar.', 'toma-nueva'],
+  ['satelite', 'Instalación y ajuste de parabólicas', 'Montaje u orientación de la parabólica, revisión del LNB, cableado y distribución. Indícanos si usas un receptor aparte o la entrada SAT del televisor y qué canales necesitas.', 'terrestre-o-satelite'],
+  ['comunidades', 'Antenas colectivas para comunidades', 'Si varios vecinos pierden los mismos canales, revisamos la cabecera y comparamos tomas de distintas viviendas. Conviene coordinar el acceso a la instalación común antes de la visita.', 'aviso-comunitario'],
+  ['porteros-videoporteros', 'Porteros automáticos y videoporteros', 'Reparamos fallos de llamada, audio, imagen y apertura. Para renovar el portal, identificamos placa, equipos interiores y cableado antes de elegir un sistema.', 'portero-pruebas'],
+  ['videoporteros-comunidades', 'Renovación de videoporteros en comunidades', 'Valoramos la placa, el marco, el número de entradas y los terminales interiores. El presupuesto separa lo que se sustituye, lo que se conserva y los remates.', 'presupuesto-portal'],
+  ['antenas-4g-5g', 'Antenas exteriores para routers 4G y 5G', 'Si el router admite antena exterior, comparamos la recepción dentro y fuera para valorar si tiene sentido instalarla. No es lo mismo mejorar los datos del router que la cobertura de llamadas del móvil.', 'router-o-movil'],
+];
+
+export const guides = [
+  ['comparar-tomas', 'La tele se pixela: cambia una sola cosa en cada prueba',
+    'Apunta dos canales que fallan y uno que se ve. Sin resintonizar, lleva el mismo televisor y el mismo latiguillo a una toma que funcione, si es posible. Así cambias solo la toma. Si la imagen mejora, apunta qué habitación falla; si el fallo acompaña al equipo, prueba un latiguillo en buen estado antes de culpar a la antena.',
+    'Si fallan las mismas cadenas en varias tomas o viviendas, no subas la ganancia a ciegas: más nivel no siempre da más calidad. Anota si el corte coincide con lluvia, viento o una hora y pásanos el resultado de las pruebas.'],
+  ['toma-nueva', 'Quiero una toma nueva sin perder la señal del salón',
+    'Antes de cerrar rozas, marca dónde irán la tele y el mueble, qué tomas se usan ya y por dónde se podría pasar el cable. Si habrá señal de parabólica, indica en qué habitaciones y si quieres usar varios receptores a la vez.',
+    'Pide que se compruebe la señal en la toma nueva y en otra que ya funcionaba. Así se comprueba que la ampliación no ha perjudicado el resto de la instalación.'],
+  ['terrestre-o-satelite', 'La TDT funciona, pero la parabólica no',
+    'Identifica de dónde viene el aviso «sin señal»: ¿lo muestra el televisor en modo TDT o el receptor que ves por HDMI? Si la TDT funciona, deja su lista intacta. Anota si desapareció todo el satélite o si fallan solo algunos canales; comprueba el cable accesible sin mover la parabólica ni tocar el mástil.',
+    'Indica qué receptor usas, si el problema empezó de golpe y si otro equipo de la misma instalación puede ver esos canales. Si buscas un canal nuevo, di el nombre: sintonizar una emisión y resolver una avería son encargos distintos.'],
+  ['aviso-comunitario', 'Antena colectiva: un aviso que permite localizar el fallo',
+    'Pide a dos viviendas que prueben las mismas cadenas y anota planta y escalera, sin nombres ni datos de los vecinos. Si solo falla una vertical y el resto ve esos canales, ya sabemos por dónde empezar a comparar. Si el mismo fallo aparece en portales distintos, indícalo expresamente.',
+    'Al tramitar el aviso, añade cuándo empezó y quién puede facilitar el acceso al cuarto común. No hace falta que un vecino abra la cabecera ni que el edificio entero vuelva a sintonizar para hacer esta primera comprobación.'],
+  ['portero-pruebas', 'El portero abre, pero no se oye: separa las pruebas',
+    'Con otra persona en el portal, confirma por separado si la llamada llega, si se oye en ambos sentidos, si el monitor muestra imagen y si la puerta abre. Repite desde otro acceso si lo hay. «Abre, pero desde la calle no se oye el piso» orienta mejor que «el portero no va».',
+    'Si lo mismo ocurre en varias viviendas, anota cuáles y desde qué entrada. Envía el modelo del monitor y una foto de la placa sin nombres visibles. Que falle el audio no significa que haya que cambiar toda la placa.'],
+  ['presupuesto-portal', 'De telefonillo a videoportero: qué comparar en dos presupuestos',
+    'Comprueba que ambos cubren las mismas entradas y viviendas. Pide que separen placa exterior, terminales interiores, cableado, configuración y remates del marco. Si uno conserva la instalación y otro propone recablear, pregunta qué comprobación respalda cada solución.',
+    'Si quieres atender desde el móvil, concreta si lo necesita una vivienda o todas y quién mantendrá la conexión. Un monitor anunciado como Wi-Fi no basta para decidir si es compatible con el sistema del edificio.'],
+  ['router-o-movil', 'El router va lento, pero el teléfono sí tiene cobertura',
+    'Haz una comparación con el mismo equipo y el mismo operador, primero en su sitio habitual y después junto a una ventana, a una hora parecida. Si estás midiendo la conexión del router, mantén tu dispositivo conectado al mismo router; no mezcles ese resultado con los datos del móvil.',
+    'Pásanos el modelo del router y qué falla: datos, llamadas o ambos. Una antena externa compatible puede ayudar si hay señal útil, pero no corrige por sí sola un problema del Wi-Fi interior ni garantiza llamadas dentro de casa.'],
+  ['cable-de-la-reforma', 'Antes de tapar el cable de antena en una reforma',
+    'Pide que quede claro qué tubo viene de la cubierta y dónde está el punto de reparto. Haz una foto del recorrido antes de cerrar las paredes y deja localizables las uniones. Si habrá tomas para satélite, indícalo ahora porque el reparto puede ser distinto.',
+    'Si se conserva coaxial antiguo, comprueba los tramos accesibles y pide una medición en las tomas finales. Una canalización nueva no garantiza que el cable que se ha dejado dentro esté en buen estado.'],
+  ['antena-cae', 'Si la antena está caída, no pruebes a levantarla',
+    'Mantén despejada la zona donde pueda caer el soporte o el cable. Si hay peligro inmediato o el equipo toca una línea eléctrica, no te acerques y llama al 112. No hagas la foto si para hacerla tienes que entrar en la zona de riesgo.',
+    'Para avisar al antenista indica si cayó el mástil entero o si el soporte sigue sujeto, si se perdió también la señal de otras viviendas y cómo se accede al edificio. La revisión dirá si basta cambiar el montaje exterior o hay daño en la bajante.'],
+  ['despues-del-viento', 'La antena se ha movido con el viento',
+    'Si el mástil, abrazadera o cable cuelga, no subas al tejado, no tires del cable y mantén a la gente apartada de la zona de caída. Si hay peligro inmediato para personas o cables eléctricos, llama al 112 y no te acerques.',
+    'Si se puede hacer desde un lugar seguro, una foto del conjunto desde el suelo y el momento en que se perdió la señal ayudan a preparar la visita. Una antena que sigue en su sitio puede haber girado o tener daños que no se ven desde abajo.'],
+];
+
+export const provinceHints = {
+  bizkaia: ['Si das aviso desde un edificio con antena colectiva, indica planta y escalera para distinguir si falla un tramo o todo el portal.', 'aviso-comunitario'],
+  alava: ['Para añadir una toma, indica el núcleo, la planta y si ya hay conducto. El recorrido puede condicionar qué cable se conserva.', 'toma-nueva'],
+  gipuzkoa: ['Si la TV se corta solo con determinados canales, anota qué cadenas y en qué tomas. La comparación vale más que una captura de la barra de señal.', 'comparar-tomas'],
+  burgos: ['En una casa que vas a reformar, decide antes de cerrar las paredes dónde querrás televisión terrestre y satélite.', 'cable-de-la-reforma'],
+  leon: ['Si tienes TDT y parabólica, dinos cuál dejó de funcionar y en qué receptor. Una no tiene por qué fallar por la otra.', 'terrestre-o-satelite'],
+  cantabria: ['Tras viento o lluvia, anota si fallan todas las tomas y toma fotos solo desde el suelo y fuera de la zona de caída.', 'despues-del-viento'],
+  'la-rioja': ['Si el portal quiere pasar de audio a vídeo, separa en la consulta placa, monitores, cableado y remates.', 'presupuesto-portal'],
+  asturias: ['Para una antena desplazada o caída, describe el daño desde un lugar seguro. La zona documentada aquí es Ribadesella.', 'antena-cae'],
+};

@@ -1,3 +1,4 @@
+import { townId, services as compactServices, guides as practicalGuides, provinceHints } from './fuentes-cobertura.mjs';
 import { orientacionProvincial, ayudaMunicipal } from './orientacion-provincial.mjs';
 import { fichasPrioritarias } from './fichas-prioritarias.mjs';
 import { ayudaBurgos } from './burgos.mjs';
@@ -1112,6 +1113,177 @@ add('/404.html', 'Página no encontrada | Antenista Fuentes', 'Accede a la porta
   '<section class="section wrap"><h1>Página no encontrada</h1><p class="intro">Consulta el buscador de municipios o los servicios de antenista desde la portada.</p><div class="actions">'
   + link('/', 'Volver a la portada', 'btn dark') + '</div></section>', { indexed: false });
 
+// La construcción anterior conserva los contenidos y el inventario histórico para
+// comprobar la migración. No se publica ninguna de sus fichas en el modo compacto.
+const compact = process.env.FUENTES_LEGACY !== '1';
+const redirects = new Map();
+ribadesella.code = '33056';
+const compactAreas = [...areaMap.values(), { ...asturias, key: 'asturias', places: [ribadesella] }];
+if (compact) {
+  const historical = new Map(pages);
+  const oldServices = new Map(compactServices.map(([id]) => ['/servicios/' + id + '/', '/#servicio-' + id]));
+  const cases = [...documentedCases, ['33', 'Ribadesella · Aviso pendiente', ribadesellaTitle, ribadesellaPhoto, ribadesellaCaseUrl]];
+  const areaForCase = ([code]) => compactAreas.find(a => a.url === (areaMap.get(code)?.url || asturiasUrl));
+  const caseId = ([, , , photo]) => 'caso-' + photo[0];
+  const caseHref = c => areaForCase(c).url + '#' + caseId(c);
+  const caseCopy = new Map([
+    [bilbaoCasePhoto[0], 'Los canales se perdían a ciertas horas. La instalación había perdido blindaje y se sustituyeron la antena, el previo y su fuente de alimentación.'],
+    [sestaoPhoto[0], 'Se reparó un videoportero Comelit ya instalado. En la foto se distingue la placa con cámara, teclado y lector de llaves.'],
+    [villablinoPhoto[0], 'Se montaron una antena TDT y tres parabólicas, con central amplificadora de televisión terrestre y satélite.'],
+    [banezaPhoto[0], 'La instalación incorporó monitor interior Wi-Fi, cable UTP y un switch PoE para el videoportero IP.'],
+    [najeraPhoto[0], 'Está previsto renovar el equipo con Tegui Serie 8 y monitor Classe 100. La foto muestra el equipo antiguo, no una instalación realizada.'],
+    [ribadesellaPhoto[0], 'La intervención está prevista. La imagen muestra el estado tras la tormenta, antes de la reparación.'],
+    [balmasedaPhoto[0], 'Se llevó la señal de TDT y satélite por una bajada común mediante un diplexor.'],
+    [tolosaPhoto[0], 'La foto documenta el estado del mástil tras las rachas, antes de la sustitución.'],
+    [zarautzCameraPhoto[0], 'La instalación se hizo con panel solar y conexión móvil porque no había suministro ni internet fijo.'],
+  ]);
+  const cardCase = (c, small = false) => {
+    const [, label, heading, photo] = c;
+    const [file, alt, , , ext = 'webp'] = photo;
+    const picture = small ? image(photo) : '<a href="/assets/trabajos/' + esc(file + '.' + ext) + '">' + image(photo) + '</a>';
+    return '<article class="card compact-case"' + (small ? '' : ' id="' + caseId(c) + '"') + '>' + picture
+      + '<p class="kicker">' + esc(label) + '</p><h3>' + esc(heading) + '</h3>'
+      + (small ? '<p>' + link(caseHref(c), 'Ver el trabajo', 'text-link') + '</p>'
+        : '<p>' + esc(caseCopy.get(file) || alt + '.') + '</p>') + '</article>';
+  };
+  const provinceNav = '<nav aria-label="Provincias" class="compact-provinces"><ul>'
+    + compactAreas.map(a => '<li>' + link(a.url, a.name + (a.key === 'asturias' ? ' · Ribadesella' : '')) + '</li>').join('')
+    + '</ul></nav>';
+  const updatedSearch = search();
+  const guidePaths = new Map();
+  for (const area of compactAreas) {
+    const key = provinceHints[area.key][1];
+    if (!guidePaths.has(key)) guidePaths.set(key, area.url + '#' + key);
+  }
+  guidePaths.set('portero-pruebas', '/#portero-pruebas');
+  guidePaths.set('router-o-movil', '/#router-o-movil');
+  const guideMap = new Map(practicalGuides.map(g => [g[0], g]));
+  const oneGuide = (key, heading = 'h3') => {
+    const [id, title, first, second] = guideMap.get(key);
+    return '<article class="card compact-guide" id="' + id + '"><' + heading + '>' + esc(title) + '</' + heading + '><p>'
+      + esc(first) + '</p><p>' + esc(second) + '</p></article>';
+  };
+  const unitLinks = keys => '<ul class="compact-guide-links">' + keys.map(id =>
+    '<li>' + link(guidePaths.get(id), guideMap.get(id)[1]) + '</li>').join('') + '</ul>';
+  const serviceSections = compactServices.map(([id, title, copy, guide]) =>
+    '<article class="card" id="servicio-' + id + '"><h3>' + esc(title) + '</h3><p>' + esc(copy) + '</p>'
+    + link(guidePaths.get(guide), 'Qué comprobar antes de pedir visita', 'text-link') + '</article>').join('');
+  const starterCases = [bilbaoCasePhoto, durangoPhoto, banezaPhoto, corralesPhotos[0], salasPhoto, sestaoPhoto]
+    .map(photo => cases.find(c => c[3][0] === photo[0]));
+  const firstChecks = '<section class="section wrap" id="primeras-comprobaciones"><h2>Qué está fallando</h2>'
+    + '<div class="cards compact-services">' + Object.entries(diagnosticos).map(([id,[label,copy]]) =>
+      '<article class="card" id="' + id + '"><h3>' + esc(label) + '</h3><p>' + esc(copy) + '</p></article>').join('')
+    + '</div></section>';
+  const prepare = wa('', 'quiero consultar una avería')
+    + encodeURIComponent('\n\nMunicipio y núcleo: \nQué falla: \nDesde cuándo: \nTomas, viviendas o accesos afectados: ');
+  const compactContact = '<section class="section wrap prose" id="contacto"><p class="kicker">Pedir visita</p>'
+    + '<h2>Cuéntanos qué falla y dónde</h2><p>Para antenas, indica qué canales o tomas fallan. Para porteros, dinos si el fallo es de llamada, audio, imagen o apertura y a cuántas viviendas afecta. Confirmamos disponibilidad y desplazamiento al contactar.</p>'
+    + '<div class="actions">' + link(tel, 'Llamar: 641 49 05 36', 'btn dark')
+    + link(prepare, 'Enviar el aviso por WhatsApp', 'btn whatsapp') + '</div></section>';
+
+  for (const path of historical.keys()) {
+    if (path === '/' || !historical.get(path).indexed || compactAreas.some(a => a.url === path)) continue;
+    if (oldServices.has(path)) redirects.set(path, oldServices.get(path));
+    else if (path === '/servicios/') redirects.set(path, '/#servicios');
+    else if (path === '/ayuda-antenas/') redirects.set(path, '/#resintonizar');
+    else if (path === '/trabajos/') redirects.set(path, '/#trabajos-destacados');
+    else {
+      const area = compactAreas.find(a => path.startsWith(a.url));
+      const place = area?.places.find(p => p.url === path);
+      if (!place) throw new Error('URL anterior sin destino equivalente: ' + path);
+      redirects.set(path, area.url + '#' + townId(place));
+    }
+  }
+
+  for (const [path, page] of historical) if (page.indexed) pages.delete(path);
+  const quickFaq = [
+    ['¿Resintonizo si toda la tele pone «sin señal»?', 'No es la primera prueba. Comprueba que estás en la fuente correcta y si otro televisor de la casa o del portal ve la TDT. Si no llega señal, una búsqueda nueva no repara la avería.'],
+    ['¿Hay que cambiar la antena para ver UHD?', 'No necesariamente. Comprueba el modelo del televisor o receptor y que admite DVB-T2 y HEVC. Si otro equipo compatible del edificio recibe UHD y el tuyo no, compara la toma y el receptor antes de tocar la antena.'],
+    ['¿Se puede reparar el portero sin cambiarlo entero?', 'Depende del origen del fallo y de si hay recambio compatible. Identificamos qué funciona, cuántas viviendas están afectadas y el modelo antes de recomendar una reparación o renovación.'],
+    ['¿Atendéis todos los servicios en mi pueblo?', 'Consulta tu provincia y cuéntanos qué necesitas. Confirmamos la disponibilidad, el tipo de visita y el desplazamiento para esa dirección antes de concertarla.'],
+  ];
+  add('/', 'Antenista Fuentes | Reparación e instalación de antenas TDT y SAT',
+    'Reparación e instalación de antenas TDT, parabólicas, antenas colectivas y videoporteros. Consulta provincias, trabajos reales y guías de averías.',
+    `<section class="hero compact-home"><div class="wrap hero-grid"><div><p class="kicker dot">Antenista Fuentes · Desde Bilbao</p>
+    <h1>Instalación y reparación de antenas <em>TDT y satélite</em></h1>
+    <p>Reparamos cortes de señal, instalamos antenas y revisamos porteros y videoporteros en viviendas y comunidades.</p>
+    ${buttons()}<p class="compact-jump">${link('#zonas', 'Consultar mi provincia')} · ${link('#servicios', 'Ver servicios')}</p></div>
+    <figure class="hero-photo">${image(homeHeroPhoto, true)}</figure></div></section>
+    <section class="section wrap" id="servicios"><p class="kicker">Viviendas y comunidades</p><h2>Qué instalamos y qué reparamos</h2>
+    <div class="cards compact-services">${serviceSections}</div></section>
+    <section class="section surface" id="zonas"><div class="wrap"><p class="kicker">Cobertura</p><h2>Elige tu provincia</h2>
+    <p class="intro">Desde Bilbao organizamos el desplazamiento. En cada provincia tienes el listado de municipios y qué conviene comprobar antes de dar un aviso.</p>${provinceNav}</div></section>
+    ${updatedSearch}
+    <section class="section wrap" id="trabajos-destacados"><p class="kicker">Fotografías propias</p><h2>Trabajos de Antenista Fuentes</h2>
+    <div class="cards compact-cases">${starterCases.map(c => cardCase(c, true)).join('')}</div></section>
+    <section class="section surface" id="guias"><div class="wrap"><h2>Ayuda antes de pedir visita</h2>
+    <p class="intro">Empieza por lo que ves: una toma que falla, la parabólica sin señal o un problema que coincide en varios vecinos.</p>
+    ${unitLinks([...guideMap.keys()])}</div></section>
+    ${firstChecks}
+    ${tdtGuide}
+    <section class="section wrap compact-faq"><h2>Preguntas frecuentes</h2>
+    ${quickFaq.map(([q,a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('')}</section>
+    <section class="section wrap compact-services-help"><h2>Portero y cobertura móvil: dos comprobaciones más</h2>
+    <div class="cards compact-guide-grid">${oneGuide('portero-pruebas')}${oneGuide('router-o-movil')}</div></section>
+    ${compactContact}`, {searchEnabled:true, type:'Instalación y reparación de antenas'});
+
+  for (const area of compactAreas) {
+    const [advice, key] = provinceHints[area.key];
+    const isAsturias = area.key === 'asturias';
+    const intro = isAsturias
+      ? 'Instalación y reparación de antenas TDT en Ribadesella. Confirma la disponibilidad para el punto concreto de la visita.'
+      : area.intro;
+    const localCases = cases.filter(c => areaForCase(c).url === area.url);
+    const show = [...area.places].sort(byName).map(place =>
+      '<li id="' + townId(place) + '"><span>' + esc(place.name) + '</span>'
+      + (place.capital && normalize(place.capital) !== normalize(place.name) ? '<small>' + esc(place.capital) + '</small>' : '')
+      + '</li>').join('');
+    const localGuides = [key];
+    const townCases = new Map(localCases.reduce((entries,c) => {
+      const [path] = c[4].split('#');
+      const place = area.places.find(p => p.url === path);
+      if (place) entries.push([townId(place), c]);
+      return entries;
+    }, []));
+    const namedList = show.replace(/(<li id="([^"]+)">[\s\S]*?)(<\/li>)/g,
+      (_, lead, id, close) => lead + (townCases.has(id) ? ' ' + link('#' + caseId(townCases.get(id)), 'Trabajo o aviso', 'town-case-link') : '') + close);
+    add(area.url, 'Antenista en ' + area.name + ' | Antenas TDT y SAT | Antenista Fuentes',
+      'Instalación y reparación de antenas en ' + area.name + '. Consulta el listado de municipios, ayuda para preparar la visita y disponibilidad de desplazamiento.',
+      smallHero('Cobertura · Antenista Fuentes', 'Antenista en ' + area.name, intro, area.name, false)
+      + '<section class="section wrap compact-area" id="municipios"><h2>Municipios de ' + esc(area.name) + '</h2>'
+      + '<p class="intro">Dinos también el barrio, pedanía o núcleo si no coincide con el municipio. Confirmamos cada visita al contactar.</p>'
+      + '<details class="compact-town-list"' + (isAsturias ? ' open' : '') + '><summary>'
+      + (isAsturias ? 'Ribadesella' : 'Ver los ' + area.places.length + ' municipios de ' + esc(area.name)) + '</summary>'
+      + '<ul class="compact-towns">' + namedList + '</ul></details>'
+      + '<div class="actions">' + link(wa(area.name), 'Confirmar visita por WhatsApp', 'btn whatsapp')
+      + link('/#zonas', 'Cambiar de provincia', 'btn dark') + '</div></section>'
+      + '<section class="section surface"><div class="wrap"><p class="kicker">Ayuda práctica</p><h2>Qué comprobar antes de la visita</h2><p class="intro">'
+      + esc(advice) + '</p><div class="cards compact-guide-grid">' + localGuides.map(g => oneGuide(g)).join('') + '</div>'
+      + '<p class="compact-more">' + link('/#resintonizar', 'Resintonizar la TDT y comprobar UHD', 'text-link')
+      + ' · ' + link('/#guias', 'Consultar más ayudas', 'text-link') + '</p></div></section>'
+      + (localCases.length ? '<section class="section wrap" id="trabajos-provincia"><h2>Fotografías y avisos en ' + esc(area.name)
+        + '</h2><div class="cards compact-cases">' + localCases.map(c => cardCase(c)).join('') + '</div></section>' : '')
+      + '<section class="section wrap"><h2>Servicios de Antenista Fuentes</h2><p class="intro">Antena individual o comunitaria, parabólica, portero o videoportero. El tipo de instalación y la ubicación nos sirven para preparar la visita.</p><div class="actions">'
+      + link('/#servicios', 'Ver qué instalamos y reparamos', 'btn dark') + link(tel, 'Llamar', 'btn') + '</div></section>',
+      { trail:[homeTrail,[area.name,area.url]], area:area.name, contactPlace:area.name,
+        type:'Instalación y reparación de antenas' });
+  }
+
+  for (const page of pages.values()) {
+    page.html = page.html
+      .replaceAll('href="/servicios/"', 'href="/#servicios"')
+      .replaceAll('href="/trabajos/"', 'href="/#trabajos-destacados"')
+      .replaceAll('href="/ayuda-antenas/"', 'href="/#resintonizar"')
+      .replace('href="/assets/site.css"', 'href="/assets/site.css?v=fuentes-provincias-1"')
+      .replace('</head>', '<script src="/assets/abrir-municipio.js" defer></script></head>');
+  }
+  for (const [from,to] of redirects) {
+    const [path,id] = to.split('#');
+    if (pages.has(from) || redirects.has(path) || !pages.get(path)?.html.includes('id="' + id + '"'))
+      throw new Error('Redirección no válida: ' + from + ' → ' + to);
+  }
+}
+
 const validation = validarSitio(pages, base, new URL('../assets/', import.meta.url).pathname);
 console.log('Control técnico superado: ' + validation.pages + ' páginas y enlaces revisados.');
 
@@ -1126,18 +1298,20 @@ for (const [path, { html }] of pages) {
 }
 
 const searchRows = [...towns.values()].map((place) => [
-  place.name, place.province.name, place.url, place.center?.name ?? '',
+  place.name, place.province.name, compact ? place.province.url + '#' + townId(place) : place.url, compact ? '' : place.center?.name ?? '',
   normalize([place.name, place.official, place.capital, place.alias].join(' ')),
 ]);
-searchRows.push([ribadesella.name, asturias.name, ribadesella.url, '', normalize(ribadesella.name + ' Ribeseya')]);
+searchRows.push([ribadesella.name, asturias.name, compact ? asturiasUrl + '#' + townId(ribadesella) : ribadesella.url, '', normalize(ribadesella.name + ' Ribeseya')]);
 searchRows.sort(([a], [b]) => collator.compare(a, b));
 writeFileSync(join(dist, 'assets/municipios.json'), JSON.stringify(searchRows));
 
+if (compact) writeFileSync(join(dist, '_redirects'), [...redirects].map(([from, to]) => from + ' ' + to + ' 301!').join('\n') + '\n');
 const urls = [...pages].filter(([, page]) => page.indexed).map(([path]) => '  <url><loc>' + esc(base + path) + '</loc></url>');
 writeFileSync(join(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n');
 writeFileSync(join(dist, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + base + '/sitemap.xml\n');
-console.log(`${urls.length} URLs indexables · ${Object.keys(fichas).length + 1} páginas municipales · ${towns.size + 1} municipios en el directorio`);
-for (const area of areaMap.values()) console.log(`${area.name} · ${area.centers.length} páginas · ${area.places.length} municipios`);
+if (compact) console.log(`${urls.length} URLs indexables · ${redirects.size} redirecciones · ${searchRows.length} municipios en HTML · 0 fichas municipales`);
+else console.log(`${urls.length} URLs indexables · ${Object.keys(fichas).length + 1} páginas municipales · ${towns.size + 1} municipios en el directorio`);
+if (!compact) for (const area of areaMap.values()) console.log(`${area.name} · ${area.centers.length} páginas · ${area.places.length} municipios`);
 
-console.log('Asturias · 1 página municipal · Ribadesella');
+if (!compact) console.log('Asturias · 1 página municipal · Ribadesella');
